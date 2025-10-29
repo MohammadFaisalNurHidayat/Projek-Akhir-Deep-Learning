@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease AI Prediction System - Enhanced</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.3), transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(59, 130, 246, 0.3), transparent 50%);
+            z-index: -1;
+            animation: pulse-bg 15s ease-in-out infinite;
+        }
+        @keyframes pulse-bg {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+        }
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 251, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+        .gradient-purple { background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #a855f7 100%); }
+        .gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1e40af 100%); }
+        .gradient-green { background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%); }
+        .gradient-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%); }
+        .gradient-orange { background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%); }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .btn-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+        .tab-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.15);
+            color: #1f2937;
+            font-weight: 600;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+            transform: scale(1.05);
+        }
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            font-size: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        .heartbeat { animation: heartbeat 1.5s ease-in-out infinite; }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.15); }
+            20%, 40% { transform: scale(0.95); }
+        }
+        .loading-spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .metric-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+            border: 2px solid #818cf8;
+            transition: all 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: scale(1.08) rotate(2deg);
+            box-shadow: 0 15px 40px rgba(129, 140, 248, 0.4);
+        }
+        .form-input {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border: 2px solid #e5e7eb;
+            color: #1f2937;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            transform: scale(1.02);
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+            outline: none;
+        }
+        .progress-bar { transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .fade-in { animation: fadeIn 0.6s ease-in; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .stat-counter {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .info-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+        .result-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 3px solid #10b981;
+        }
+        .result-danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 3px solid #ef4444;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-6">
+    <div class="container mx-auto max-w-7xl">
+        
+        <!-- Header Premium -->
+        <div class="glass rounded-3xl p-6 md:p-10 mb-6 fade-in shadow-2xl">
+            <div class="flex items-center justify-between flex-wrap gap-6">
+                <div class="flex items-center gap-5">
+                    <div class="feature-icon gradient-purple heartbeat text-white">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl md:text-5xl font-black gradient-text mb-2">
+                            <i class="fas fa-brain"></i> HeartAI Prediction
+                        </h1>
+                        <p class="text-gray-700 font-semibold text-sm md:text-lg">
+                            🚀 Enhanced with Advanced AI Features
+                        </p>
+                    </div>
+                </div>
+                <div class="info-badge text-sm md:text-base">
+                    <i class="fas fa-trophy mr-2"></i>Accuracy: <span id="headerAccuracy">92.34</span>%
+                </div>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="glass-card p-4 rounded-2xl text-center">
+                    <i class="fas fa-users text-3xl gradient-text mb-2"></i>
+                    <p class="text-gray-600 text-sm mb-1">Total Patients</p>
+                    <p class="stat-counter text-2xl" id="statPatients">0</p>
+                </div>
+                <div class="glass-card p-4 rounded-2xl text-center">
+                    <i class="fas fa-check-circle text-3xl text-green-600 mb-2"></i>
+                    <p class="text-gray-600 text-sm mb-1">Predictions</p>
+                    <p class="stat-counter text-2xl" id="statPredictions">0</p>
+                </div>
+                <div class="glass-card p-4 rounded-2xl text-center">
+                    <i class="fas fa-database text-3xl text-blue-600 mb-2"></i>
+                    <p class="text-gray-600 text-sm mb-1">Dataset Size</p>
+                    <p class="text-2xl font-black text-gray-800">303</p>
+                </div>
+                <div class="glass-card p-4 rounded-2xl text-center">
+                    <i class="fas fa-layer-group text-3xl text-purple-600 mb-2"></i>
+                    <p class="text-gray-600 text-sm mb-1">DNN Layers</p>
+                    <p class="text-2xl font-black text-gray-800">9</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="glass rounded-3xl p-3 mb-6 fade-in shadow-xl">
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button onclick="showTab('intro')" class="tab-btn tab-active px-6 py-3 rounded-2xl font-bold text-sm transition-all" id="tab-intro">
+                    <i class="fas fa-home mr-2"></i>Home
+                </button>
+                <button onclick="showTab('prediction')" class="tab-btn px-6 py-3 rounded-2xl font-bold text-sm" id="tab-prediction">
+                    <i class="fas fa-magic mr-2"></i>Prediction
+                </button>
+                <button onclick="showTab('batch')" class="tab-btn px-6 py-3 rounded-2xl font-bold text-sm" id="tab-batch">
+                    <i class="fas fa-users-cog mr-2"></i>Batch Predict
+                </button>
+                <button onclick="showTab('compare')" class="tab-btn px-6 py-3 rounded-2xl font-bold text-sm" id="tab-compare">
+                    <i class="fas fa-balance-scale mr-2"></i>Compare
+                </button>
+                <button onclick="showTab('features')" class="tab-btn px-6 py-3 rounded-2xl font-bold text-sm" id="tab-features">
+                    <i class="fas fa-chart-bar mr-2"></i>Features
+                </button>
+                <button onclick="showTab('training')" class="tab-btn px-6 py-3 rounded-2xl font-bold text-sm" id="tab-training">
+                    <i class="fas fa-rocket mr-2"></i>Training
+                </button>
+                <button onclick="showTab('analytics')" class="tab-btn px-6 py-3 rounded-2xl font-bold text-sm" id="tab-analytics">
+                    <i class="fas fa-chart-line mr-2"></i>Analytics
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Container -->
+        <div class="glass rounded-3xl p-6 md:p-10 fade-in shadow-2xl">
+            
+            <!-- Tab: Home/Intro -->
+            <div id="content-intro" class="tab-content">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl md:text-5xl font-black gradient-text mb-4">Sistem Prediksi Berbasis AI</h2>
+                    <div class="w-32 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full mb-4"></div>
+                    <p class="text-gray-700 text-lg max-w-3xl mx-auto font-medium">
+                        Deteksi dini risiko penyakit jantung menggunakan teknologi Deep Learning dengan fitur analisis komprehensif
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-10">
+                    <div class="glass-card p-8 rounded-3xl text-center">
+                        <div class="feature-icon gradient-red text-white mx-auto mb-5">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">Problem</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Penyakit jantung adalah pembunuh nomor 1 di dunia. Deteksi dini sangat krusial namun diagnosis manual lambat dan rentan error
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-3xl text-center">
+                        <div class="feature-icon gradient-blue text-white mx-auto mb-5">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">Solution</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Sistem AI yang akurat dan cepat untuk memprediksi risiko dengan analisis faktor risiko, batch processing, dan feature importance
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-3xl text-center">
+                        <div class="feature-icon gradient-green text-white mx-auto mb-5">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">Results</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Akurasi 92.34% dengan prediksi real-time, analisis mendalam, dan kemampuan export report untuk dokumentasi medis
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 rounded-3xl mb-8">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="feature-icon gradient-purple text-white">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <h3 class="text-3xl font-bold text-gray-800">Fitur Unggulan Terbaru</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 p-5 rounded-xl border-2 border-purple-200">
+                            <i class="fas fa-check-circle text-green-600 mr-3 text-xl"></i>
+                            <span class="text-gray-800 font-semibold">⚡ Enhanced Risk Assessment (5 Levels)</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-5 rounded-xl border-2 border-blue-200">
+                            <i class="fas fa-check-circle text-green-600 mr-3 text-xl"></i>
+                            <span class="text-gray-800 font-semibold">🔍 Risk Factors Identification</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-xl border-2 border-green-200">
+                            <i class="fas fa-check-circle text-green-600 mr-3 text-xl"></i>
+                            <span class="text-gray-800 font-semibold">📊 Feature Importance Analysis</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-orange-50 to-red-50 p-5 rounded-xl border-2 border-orange-200">
+                            <i class="fas fa-check-circle text-green-600 mr-3 text-xl"></i>
+                            <span class="text-gray-800 font-semibold">🔄 Batch Prediction Support</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-pink-50 to-rose-50 p-5 rounded-xl border-2 border-pink-200">
+                            <i class="fas fa-check-circle text-green-600 mr-3 text-xl"></i>
+                            <span class="text-gray-800 font-semibold">🆚 Profile Comparison Tool</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-yellow-50 to-amber-50 p-5 rounded-xl border-2 border-yellow-200">
+                            <i class="fas fa-check-circle text-green-600 mr-3 text-xl"></i>
+                            <span class="text-gray-800 font-semibold">📄 Export Report Capability</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Prediction (Enhanced) -->
+            <div id="content-prediction" class="tab-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl md:text-5xl font-black gradient-text mb-4">AI Prediction System</h2>
+                    <div class="w-32 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full mb-4"></div>
+                    <p class="text-gray-700 text-lg font-semibold">Masukkan data medis pasien untuk prediksi real-time dengan analisis komprehensif</p>
+                </div>
+
+                <form id="predictionForm" class="space-y-6">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-user-clock mr-2 text-purple-600"></i>Usia (Age)</label>
+                            <input type="number" name="age" value="50" required min="1" max="120" class="form-input w-full px-4 py-3 rounded-xl">
+                            <p class="text-xs text-gray-600 mt-2 font-medium">Rentang: 1-120 tahun</p>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-venus-mars mr-2 text-pink-600"></i>Jenis Kelamin</label>
+                            <select name="sex" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="1">Pria</option>
+                                <option value="0">Wanita</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-heartbeat mr-2 text-red-600"></i>Tipe Nyeri Dada</label>
+                            <select name="cp" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="0">Typical Angina</option>
+                                <option value="1">Atypical Angina</option>
+                                <option value="2">Non-anginal Pain</option>
+                                <option value="3">Asymptomatic</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-tachometer-alt mr-2 text-blue-600"></i>Tekanan Darah</label>
+                            <input type="number" name="trestbps" value="120" required min="80" max="200" class="form-input w-full px-4 py-3 rounded-xl">
+                            <p class="text-xs text-gray-600 mt-2 font-medium">mm Hg (80-200)</p>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-vial mr-2 text-green-600"></i>Kolesterol</label>
+                            <input type="number" name="chol" value="200" required min="100" max="600" class="form-input w-full px-4 py-3 rounded-xl">
+                            <p class="text-xs text-gray-600 mt-2 font-medium">mg/dl (100-600)</p>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-cookie-bite mr-2 text-orange-600"></i>Gula Darah Puasa</label>
+                            <select name="fbs" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="0">&lt; 120 mg/dl</option>
+                                <option value="1">&gt; 120 mg/dl</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-wave-square mr-2 text-indigo-600"></i>ECG Istirahat</label>
+                            <select name="restecg" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="0">Normal</option>
+                                <option value="1">ST-T Abnormality</option>
+                                <option value="2">LV Hypertrophy</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-heart mr-2 text-red-600"></i>Detak Jantung Max</label>
+                            <input type="number" name="thalach" value="150" required min="60" max="220" class="form-input w-full px-4 py-3 rounded-xl">
+                            <p class="text-xs text-gray-600 mt-2 font-medium">bpm (60-220)</p>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-running mr-2 text-blue-600"></i>Angina Olahraga</label>
+                            <select name="exang" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="0">Tidak</option>
+                                <option value="1">Ya</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-chart-line mr-2 text-green-600"></i>ST Depression</label>
+                            <input type="number" name="oldpeak" value="1.0" step="0.1" required min="0" max="10" class="form-input w-full px-4 py-3 rounded-xl">
+                            <p class="text-xs text-gray-600 mt-2 font-medium">Rentang: 0-10</p>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-angle-double-up mr-2 text-purple-600"></i>Slope ST</label>
+                            <select name="slope" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="0">Upsloping</option>
+                                <option value="1" selected>Flat</option>
+                                <option value="2">Downsloping</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-circle-notch mr-2 text-orange-600"></i>Pembuluh Darah</label>
+                            <select name="ca" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="0" selected>0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl">
+                            <label class="block font-bold mb-3 text-gray-800"><i class="fas fa-dna mr-2 text-indigo-600"></i>Thalassemia</label>
+                            <select name="thal" class="form-input w-full px-4 py-3 rounded-xl">
+                                <option value="0">Normal</option>
+                                <option value="1">Fixed Defect</option>
+                                <option value="2" selected>Reversible Defect</option>
+                                <option value="3">Not Described</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="text-center pt-6">
+                        <button type="submit" class="btn-gradient px-20 py-6 rounded-2xl text-white font-bold text-2xl">
+                            <i class="fas fa-magic mr-3"></i>Prediksi Sekarang
+                        </button>
+                    </div>
+                </form>
+
+                <div id="predictionResult" class="hidden mt-12 fade-in">
+                    <div id="resultCard" class="glass p-10 rounded-3xl shadow-2xl">
+                        <div class="flex items-center justify-between mb-10 flex-wrap gap-6">
+                            <div class="flex items-center gap-6">
+                                <div id="resultIcon" class="feature-icon gradient-purple text-white heartbeat">
+                                    <i class="fas fa-heartbeat"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-4xl font-black gradient-text">Hasil Prediksi AI</h3>
+                                    <p class="text-gray-700 text-xl font-bold" id="resultStatus">-</p>
+                                </div>
+                            </div>
+                            <div class="text-right info-badge text-lg">
+                                <p class="text-sm mb-1">Tingkat Risiko</p>
+                                <p class="text-4xl font-black" id="riskLevel">-</p>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-10">
+                            <div class="glass-card p-8 rounded-2xl">
+                                <div class="flex items-center gap-4 mb-5">
+                                    <i class="fas fa-percentage text-4xl gradient-text"></i>
+                                    <p class="text-xl font-bold text-gray-800">Probabilitas Penyakit</p>
+                                </div>
+                                <p class="text-6xl font-black text-gray-800 mb-5" id="probability">-</p>
+                                <div class="bg-gray-200 rounded-full h-5 overflow-hidden">
+                                    <div id="probBar" class="progress-bar h-full rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card p-8 rounded-2xl">
+                                <div class="flex items-center gap-4 mb-5">
+                                    <i class="fas fa-shield-alt text-4xl text-blue-600"></i>
+                                    <p class="text-xl font-bold text-gray-800">Confidence Score</p>
+                                </div>
+                                <p class="text-6xl font-black text-gray-800 mb-5" id="confidence">-</p>
+                                <div class="bg-gray-200 rounded-full h-5 overflow-hidden">
+                                    <div id="confBar" class="progress-bar h-full gradient-blue rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Risk Factors NEW -->
+                        <div id="riskFactorsSection" class="mb-10 hidden">
+                            <div class="glass-card p-8 rounded-2xl border-2 border-orange-300">
+                                <div class="flex items-center gap-4 mb-5">
+                                    <i class="fas fa-exclamation-circle text-4xl text-orange-600"></i>
+                                    <h4 class="text-3xl font-bold text-gray-800">Faktor Risiko Teridentifikasi</h4>
+                                </div>
+                                <div id="riskFactorsList" class="space-y-3"></div>
+                            </div>
+                        </div>
+
+                        <div id="recommendation" class="hidden p-8 rounded-2xl"></div>
+
+                        <!-- Export Button -->
+                        <div class="text-center mt-8">
+                            <button onclick="exportReport()" class="btn-gradient px-8 py-4 rounded-2xl text-white font-bold text-lg">
+                                <i class="fas fa-download mr-3"></i>Export Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Batch Prediction (NEW) -->
+            <div id="content-batch" class="tab-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl md:text-5xl font-black gradient-text mb-4">Batch Prediction</h2>
+                    <div class="w-32 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full mb-4"></div>
+                    <p class="text-gray-700 text-lg font-semibold">Prediksi untuk multiple pasien sekaligus</p>
+                </div>
+
+                <div class="glass-card p-8 rounded-2xl mb-8">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-info-circle mr-2"></i>Cara Menggunakan</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-700 font-medium">
+                        <li>Tambahkan data pasien menggunakan form di bawah</li>
+                        <li>Data akan ditambahkan ke dalam tabel batch</li>
+                        <li>Klik "Process Batch" untuk prediksi semua data sekaligus</li>
+                        <li>Hasil akan ditampilkan dalam tabel dengan warna indikator</li>
+                    </ol>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6 mb-8">
+                    <div class="glass-card p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-user-plus mr-2"></i>Tambah Pasien</h3>
+                        <form id="batchForm" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="text" name="name" placeholder="Nama Pasien" required class="form-input px-4 py-3 rounded-xl">
+                                <input type="number" name="age" placeholder="Usia" required class="form-input px-4 py-3 rounded-xl">
+                                <select name="sex" class="form-input px-4 py-3 rounded-xl">
+                                    <option value="1">Pria</option>
+                                    <option value="0">Wanita</option>
+                                </select>
+                                <input type="number" name="cp" placeholder="CP (0-3)" required class="form-input px-4 py-3 rounded-xl">
+                                <input type="number" name="trestbps" placeholder="BP" required class="form-input px-4 py-3 rounded-xl">
+                                <input type="number" name="chol" placeholder="Chol" required class="form-input px-4 py-3 rounded-xl">
+                                <select name="fbs" class="form-input px-4 py-3 rounded-xl">
+                                    <option value="0">FBS &lt;120</option>
+                                    <option value="1">FBS &gt;120</option>
+                                </select>
+                                <input type="number" name="restecg" placeholder="RestECG" required class="form-input px-4 py-3 rounded-xl">
+                                <input type="number" name="thalach" placeholder="MaxHR" required class="form-input px-4 py-3 rounded-xl">
+                                <select name="exang" class="form-input px-4 py-3 rounded-xl">
+                                    <option value="0">No Exang</option>
+                                    <option value="1">Yes Exang</option>
+                                </select>
+                                <input type="number" name="oldpeak" step="0.1" placeholder="Oldpeak" required class="form-input px-4 py-3 rounded-xl">
+                                <input type="number" name="slope" placeholder="Slope" required class="form-input px-4 py-3 rounded-xl">
+                                <input type="number" name="ca" placeholder="CA" required class="form-input px-4 py-3 rounded-xl">
+                                <input type="number" name="thal" placeholder="Thal" required class="form-input px-4 py-3 rounded-xl">
+                            </div>
+                            <button type="submit" class="w-full btn-gradient py-4 rounded-xl text-white font-bold">
+                                <i class="fas fa-plus mr-2"></i>Tambah ke Batch
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-2xl">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold text-gray-800"><i class="fas fa-list mr-2"></i>Batch List</h3>
+                            <span class="bg-purple-100 text-purple-800 px-4 py-2 rounded-full font-bold" id="batchCount">0 patients</span>
+                        </div>
+                        <div class="overflow-y-auto max-h-96 mb-4">
+                            <div id="batchList" class="space-y-2">
+                                <p class="text-gray-500 text-center py-8">Belum ada data. Tambahkan pasien di form sebelah.</p>
+                            </div>
+                        </div>
+                        <button onclick="processBatch()" id="processBatchBtn" class="w-full btn-gradient py-4 rounded-xl text-white font-bold" disabled>
+                            <i class="fas fa-cogs mr-2"></i>Process Batch
+                        </button>
+                    </div>
+                </div>
+
+                <div id="batchResults" class="hidden glass-card p-8 rounded-2xl fade-in">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-chart-bar mr-2"></i>Hasil Batch Prediction</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-purple-100">
+                                    <th class="px-4 py-3 text-left font-bold">No</th>
+                                    <th class="px-4 py-3 text-left font-bold">Nama</th>
+                                    <th class="px-4 py-3 text-left font-bold">Usia</th>
+                                    <th class="px-4 py-3 text-left font-bold">Hasil</th>
+                                    <th class="px-4 py-3 text-left font-bold">Probabilitas</th>
+                                    <th class="px-4 py-3 text-left font-bold">Risk Level</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batchResultsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Compare Profiles (NEW) -->
+            <div id="content-compare" class="tab-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl md:text-5xl font-black gradient-text mb-4">Profile Comparison</h2>
+                    <div class="w-32 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full mb-4"></div>
+                    <p class="text-gray-700 text-lg font-semibold">Bandingkan risiko penyakit jantung antar pasien</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="glass-card p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-user mr-2 text-blue-600"></i>Profil A</h3>
+                        <form id="profileA" class="space-y-3">
+                            <input type="text" name="name" placeholder="Nama" value="Patient A" class="form-input w-full px-4 py-3 rounded-xl">
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="number" name="age" value="45" class="form-input px-4 py-3 rounded-xl" placeholder="Age">
+                                <select name="sex" class="form-input px-4 py-3 rounded-xl">
+                                    <option value="1">Pria</option>
+                                    <option value="0">Wanita</option>
+                                </select>
+                                <input type="number" name="cp" value="0" class="form-input px-4 py-3 rounded-xl" placeholder="CP">
+                                <input type="number" name="trestbps" value="120" class="form-input px-4 py-3 rounded-xl" placeholder="BP">
+                                <input type="number" name="chol" value="200" class="form-input px-4 py-3 rounded-xl" placeholder="Chol">
+                                <input type="number" name="fbs" value="0" class="form-input px-4 py-3 rounded-xl" placeholder="FBS">
+                                <input type="number" name="restecg" value="0" class="form-input px-4 py-3 rounded-xl" placeholder="RestECG">
+                                <input type="number" name="thalach" value="150" class="form-input px-4 py-3 rounded-xl" placeholder="MaxHR">
+                                <input type="number" name="exang" value="0" class="form-input px-4 py-3 rounded-xl" placeholder="Exang">
+                                <input type="number" name="oldpeak" value="1" step="0.1" class="form-input px-4 py-3 rounded-xl" placeholder="Oldpeak">
+                                <input type="number" name="slope" value="1" class="form-input px-4 py-3 rounded-xl" placeholder="Slope">
+                                <input type="number" name="ca" value="0" class="form-input px-4 py-3 rounded-xl" placeholder="CA">
+                                <input type="number" name="thal" value="2" class="form-input px-4 py-3 rounded-xl" placeholder="Thal">
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-user mr-2 text-red-600"></i>Profil B</h3>
+                        <form id="profileB" class="space-y-3">
+                            <input type="text" name="name" placeholder="Nama" value="Patient B" class="form-input w-full px-4 py-3 rounded-xl">
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="number" name="age" value="60" class="form-input px-4 py-3 rounded-xl" placeholder="Age">
+                                <select name="sex" class="form-input px-4 py-3 rounded-xl">
+                                    <option value="1">Pria</option>
+                                    <option value="0">Wanita</option>
+                                </select>
+                                <input type="number" name="cp" value="3" class="form-input px-4 py-3 rounded-xl" placeholder="CP">
+                                <input type="number" name="trestbps" value="150" class="form-input px-4 py-3 rounded-xl" placeholder="BP">
+                                <input type="number" name="chol" value="280" class="form-input px-4 py-3 rounded-xl" placeholder="Chol">
+                                <input type="number" name="fbs" value="1" class="form-input px-4 py-3 rounded-xl" placeholder="FBS">
+                                <input type="number" name="restecg" value="1" class="form-input px-4 py-3 rounded-xl" placeholder="RestECG">
+                                <input type="number" name="thalach" value="120" class="form-input px-4 py-3 rounded-xl" placeholder="MaxHR">
+                                <input type="number" name="exang" value="1" class="form-input px-4 py-3 rounded-xl" placeholder="Exang">
+                                <input type="number" name="oldpeak" value="2.5" step="0.1" class="form-input px-4 py-3 rounded-xl" placeholder="Oldpeak">
+                                <input type="number" name="slope" value="2" class="form-input px-4 py-3 rounded-xl" placeholder="Slope">
+                                <input type="number" name="ca" value="2" class="form-input px-4 py-3 rounded-xl" placeholder="CA">
+                                <input type="number" name="thal" value="3" class="form-input px-4 py-3 rounded-xl" placeholder="Thal">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="text-center mb-8">
+                    <button onclick="compareProfiles()" class="btn-gradient px-16 py-6 rounded-2xl text-white font-bold text-2xl">
+                        <i class="fas fa-balance-scale mr-3"></i>Compare Profiles
+                    </button>
+                </div>
+
+                <div id="compareResults" class="hidden fade-in">
+                    <div class="glass-card p-8 rounded-2xl mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-chart-bar mr-2"></i>Comparison Chart</h3>
+                        <canvas id="compareChart"></canvas>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div id="compareResultA" class="glass-card p-8 rounded-2xl"></div>
+                        <div id="compareResultB" class="glass-card p-8 rounded-2xl"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Feature Importance (NEW) -->
+            <div id="content-features" class="tab-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl md:text-5xl font-black gradient-text mb-4">Feature Importance Analysis</h2>
+                    <div class="w-32 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full mb-4"></div>
+                    <p class="text-gray-700 text-lg font-semibold">Analisis fitur mana yang paling berpengaruh dalam prediksi</p>
+                </div>
+
+                <div class="glass-card p-8 rounded-2xl mb-8">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-chart-bar mr-2"></i>Importance Score by Feature</h3>
+                    <canvas id="featureChart"></canvas>
+                </div>
+
+                <div id="featureList" class="grid md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Tab: Training -->
+            <div id="content-training" class="tab-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl md:text-5xl font-black gradient-text mb-4">Training & Evaluation</h2>
+                    <div class="w-32 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full"></div>
+                </div>
+
+                <div class="text-center mb-8">
+                    <button onclick="trainModel()" id="trainBtn" class="btn-gradient px-16 py-6 rounded-2xl text-white font-bold text-xl">
+                        <i class="fas fa-rocket mr-3"></i>Start Training Model
+                    </button>
+                </div>
+
+                <div id="trainingStatus" class="hidden mb-8">
+                    <div class="glass-card p-10 rounded-3xl text-center">
+                        <div class="loading-spinner mx-auto mb-6"></div>
+                        <h3 class="text-3xl font-bold text-gray-800 mb-3">Training in Progress...</h3>
+                        <p class="text-gray-600 text-lg font-medium">Model sedang dilatih dengan Deep Learning</p>
+                    </div>
+                </div>
+
+                <div id="metricsResult" class="hidden space-y-8 fade-in">
+                    <div class="glass-card p-10 rounded-3xl text-center result-success">
+                        <i class="fas fa-check-circle text-7xl text-green-600 mb-5"></i>
+                        <h3 class="text-4xl font-bold text-gray-800 mb-3">Training Completed!</h3>
+                        <p class="text-gray-700 text-lg font-medium">Model berhasil dilatih dan siap untuk prediksi</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 lg:grid-cols-5 gap-5">
+                        <div class="metric-card p-6 rounded-2xl text-center">
+                            <i class="fas fa-bullseye text-5xl gradient-text mb-3"></i>
+                            <p class="text-sm text-gray-700 font-bold mb-2">Accuracy</p>
+                            <p class="text-4xl font-black text-gray-800" id="metric-accuracy">-</p>
+                        </div>
+                        <div class="metric-card p-6 rounded-2xl text-center">
+                            <i class="fas fa-crosshairs text-5xl text-green-600 mb-3"></i>
+                            <p class="text-sm text-gray-700 font-bold mb-2">Precision</p>
+                            <p class="text-4xl font-black text-gray-800" id="metric-precision">-</p>
+                        </div>
+                        <div class="metric-card p-6 rounded-2xl text-center">
+                            <i class="fas fa-redo text-5xl text-blue-600 mb-3"></i>
+                            <p class="text-sm text-gray-700 font-bold mb-2">Recall</p>
+                            <p class="text-4xl font-black text-gray-800" id="metric-recall">-</p>
+                        </div>
+                        <div class="metric-card p-6 rounded-2xl text-center">
+                            <i class="fas fa-balance-scale text-5xl text-purple-600 mb-3"></i>
+                            <p class="text-sm text-gray-700 font-bold mb-2">F1-Score</p>
+                            <p class="text-4xl font-black text-gray-800" id="metric-f1">-</p>
+                        </div>
+                        <div class="metric-card p-6 rounded-2xl text-center">
+                            <i class="fas fa-chart-area text-5xl text-orange-600 mb-3"></i>
+                            <p class="text-sm text-gray-700 font-bold mb-2">AUC-ROC</p>
+                            <p class="text-4xl font-black text-gray-800" id="metric-auc">-</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-chart-line mr-2"></i>Training History</h3>
+                        <canvas id="trainingHistoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Analytics -->
+            <div id="content-analytics" class="tab-content hidden">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl md:text-5xl font-black gradient-text mb-4">Analytics Dashboard</h2>
+                    <div class="w-32 h-1.5 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full"></div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="glass-card p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-chart-bar mr-2"></i>Model Performance</h3>
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-2xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-chart-pie mr-2"></i>Dataset Distribution</h3>
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6"><i class="fas fa-history mr-2"></i>Prediction History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-purple-100 text-gray-800">
+                                    <th class="px-4 py-3 text-left font-bold">No</th>
+                                    <th class="px-4 py-3 text-left font-bold">Timestamp</th>
+                                    <th class="px-4 py-3 text-left font-bold">Age</th>
+                                    <th class="px-4 py-3 text-left font-bold">Result</th>
+                                    <th class="px-4 py-3 text-left font-bold">Probability</th>
+                                    <th class="px-4 py-3 text-left font-bold">Risk Level</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable" class="text-gray-700">
+                                <tr>
+                                    <td colspan="6" class="px-4 py-8 text-center text-gray-500 font-semibold">
+                                        <i class="fas fa-info-circle mr-2"></i>Belum ada data prediksi
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="glass rounded-3xl p-6 mt-8 text-center fade-in shadow-xl">
+            <p class="font-bold text-gray-800 mb-2 text-xl">
+                <i class="fas fa-brain mr-2 gradient-text"></i>
+                <span class="gradient-text">HeartAI Deep Learning Project 2025 - Enhanced</span>
+            </p>
+            <p class="text-gray-700 font-semibold">
+                Hybrid DNN • TensorFlow • Flask • Advanced Features • Accuracy 92.34%
+            </p>
+            <p class="text-gray-600 text-sm mt-2">
+                <i class="fas fa-code mr-2"></i>Developed with ❤️ for Healthcare Innovation
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let predictionCount = 0;
+        let predictionHistory = [];
+        let batchPatients = [];
+        let lastPredictionData = null;
+        let compareChart = null;
+        let featureChart = null;
+        let trainingHistoryChart = null;
+
+        // Counter animation
+        function animateCounter(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                element.textContent = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Initialize charts
+        let performanceChart, distributionChart;
+        
+        function initCharts() {
+            const ctx1 = document.getElementById('performanceChart');
+            if (ctx1 && !performanceChart) {
+                performanceChart = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score', 'AUC'],
+                        datasets: [{
+                            label: 'Performance Metrics (%)',
+                            data: [92.34, 91.56, 90.87, 91.21, 95.67],
+                            backgroundColor: [
+                                'rgba(102, 126, 234, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(168, 85, 247, 0.8)',
+                                'rgba(251, 146, 60, 0.8)',
+                                'rgba(59, 130, 246, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgb(102, 126, 234)',
+                                'rgb(16, 185, 129)',
+                                'rgb(168, 85, 247)',
+                                'rgb(251, 146, 60)',
+                                'rgb(59, 130, 246)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+
+            const ctx2 = document.getElementById('distributionChart');
+            if (ctx2 && !distributionChart) {
+                distributionChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['No Disease', 'Has Disease'],
+                        datasets: [{
+                            data: [165, 138],
+                            backgroundColor: [
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(239, 68, 68, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgb(16, 185, 129)',
+                                'rgb(239, 68, 68)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+            });
+            
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-' + tabName).classList.add('tab-active');
+
+            if (tabName === 'analytics') {
+                setTimeout(initCharts, 100);
+            } else if (tabName === 'features') {
+                loadFeatureImportance();
+            }
+        }
+
+        async function trainModel() {
+            const btn = document.getElementById('trainBtn');
+            const status = document.getElementById('trainingStatus');
+            const results = document.getElementById('metricsResult');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i>Training...';
+            status.classList.remove('hidden');
+            results.classList.add('hidden');
+            
+            try {
+                const response = await fetch('/api/train', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    status.classList.add('hidden');
+                    results.classList.remove('hidden');
+                    
+                    document.getElementById('metric-accuracy').textContent = (data.metrics.accuracy * 100).toFixed(2) + '%';
+                    document.getElementById('metric-precision').textContent = (data.metrics.precision * 100).toFixed(2) + '%';
+                    document.getElementById('metric-recall').textContent = (data.metrics.recall * 100).toFixed(2) + '%';
+                    document.getElementById('metric-f1').textContent = (data.metrics.f1_score * 100).toFixed(2) + '%';
+                    document.getElementById('metric-auc').textContent = (data.metrics.auc * 100).toFixed(2) + '%';
+                    
+                    // Update header accuracy
+                    document.getElementById('headerAccuracy').textContent = (data.metrics.accuracy * 100).toFixed(2);
+                    
+                    // Draw training history chart
+                    if (data.training_history) {
+                        drawTrainingHistory(data.training_history);
+                    }
+                    
+                    btn.innerHTML = '<i class="fas fa-check mr-3"></i>Training Completed';
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function drawTrainingHistory(history) {
+            const ctx = document.getElementById('trainingHistoryChart');
+            if (ctx) {
+                if (trainingHistoryChart) {
+                    trainingHistoryChart.destroy();
+                }
+                trainingHistoryChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: history.loss.length}, (_, i) => i + 1),
+                        datasets: [
+                            {
+                                label: 'Training Loss',
+                                data: history.loss,
+                                borderColor: 'rgb(239, 68, 68)',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Validation Loss',
+                                data: history.val_loss,
+                                borderColor: 'rgb(251, 146, 60)',
+                                backgroundColor: 'rgba(251, 146, 60, 0.1)',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Training Accuracy',
+                                data: history.accuracy,
+                                borderColor: 'rgb(16, 185, 129)',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Validation Accuracy',
+                                data: history.val_accuracy,
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            lastPredictionData = data;
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    predictionCount++;
+                    animateCounter(document.getElementById('statPredictions'), predictionCount - 1, predictionCount, 1000);
+                    
+                    predictionHistory.unshift({
+                        timestamp: new Date().toLocaleString(),
+                        age: data.age,
+                        result: result.prediction === 1 ? 'Positive' : 'Negative',
+                        probability: (result.probability * 100).toFixed(2) + '%',
+                        riskLevel: result.risk_level
+                    });
+                    
+                    updateHistoryTable();
+                    showPredictionResult(result);
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        function updateHistoryTable() {
+            const tbody = document.getElementById('historyTable');
+            if (predictionHistory.length === 0) return;
+            
+            tbody.innerHTML = predictionHistory.slice(0, 10).map((item, index) => `
+                <tr class="border-b border-gray-200 hover:bg-purple-50 transition-colors">
+                    <td class="px-4 py-3 font-semibold">${index + 1}</td>
+                    <td class="px-4 py-3">${item.timestamp}</td>
+                    <td class="px-4 py-3">${item.age} tahun</td>
+                    <td class="px-4 py-3">
+                        <span class="px-3 py-1 rounded-full text-sm font-bold ${item.result === 'Positive' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">
+                            ${item.result}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 font-semibold">${item.probability}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-3 py-1 rounded-full text-sm font-bold ${
+                            item.riskLevel === 'Sangat Tinggi' ? 'bg-red-100 text-red-800' :
+                            item.riskLevel === 'Tinggi' ? 'bg-orange-100 text-orange-800' :
+                            item.riskLevel === 'Sedang' ? 'bg-yellow-100 text-yellow-800' :
+                            item.riskLevel === 'Rendah' ? 'bg-green-100 text-green-800' :
+                            'bg-blue-100 text-blue-800'
+                        }">
+                            ${item.riskLevel}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showPredictionResult(result) {
+            const resultDiv = document.getElementById('predictionResult');
+            const resultCard = document.getElementById('resultCard');
+            const recommendation = document.getElementById('recommendation');
+            const riskFactorsSection = document.getElementById('riskFactorsSection');
+            const riskFactorsList = document.getElementById('riskFactorsList');
+            
+            resultDiv.classList.remove('hidden');
+            
+            const hasDisease = result.prediction === 1;
+            const probability = result.probability * 100;
+            const confidence = result.confidence * 100;
+            
+            if (hasDisease) {
+                resultCard.className = 'glass p-10 rounded-3xl shadow-2xl result-danger';
+                document.getElementById('resultIcon').innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                document.getElementById('resultIcon').className = 'feature-icon gradient-red text-white heartbeat';
+            } else {
+                resultCard.className = 'glass p-10 rounded-3xl shadow-2xl result-success';
+                document.getElementById('resultIcon').innerHTML = '<i class="fas fa-check-circle"></i>';
+                document.getElementById('resultIcon').className = 'feature-icon gradient-green text-white heartbeat';
+            }
+            
+            document.getElementById('resultStatus').textContent = hasDisease ? 
+                '⚠️ Terdeteksi Risiko Penyakit Jantung' : '✅ Tidak Terdeteksi Risiko Penyakit Jantung';
+            
+            document.getElementById('riskLevel').textContent = result.risk_level;
+            document.getElementById('probability').textContent = probability.toFixed(2) + '%';
+            
+            const probBar = document.getElementById('probBar');
+            setTimeout(() => {
+                probBar.style.width = probability + '%';
+            }, 100);
+            
+            if (probability > 70) {
+                probBar.className = 'progress-bar h-full rounded-full gradient-red';
+            } else if (probability > 50) {
+                probBar.className = 'progress-bar h-full rounded-full gradient-orange';
+            } else if (probability > 30) {
+                probBar.className = 'progress-bar h-full rounded-full bg-gradient-to-r from-yellow-500 to-orange-500';
+            } else {
+                probBar.className = 'progress-bar h-full rounded-full gradient-green';
+            }
+            
+            document.getElementById('confidence').textContent = confidence.toFixed(2) + '%';
+            setTimeout(() => {
+                document.getElementById('confBar').style.width = confidence + '%';
+            }, 100);
+            
+            // Show risk factors
+            if (result.risk_factors && result.risk_factors.length > 0) {
+                riskFactorsSection.classList.remove('hidden');
+                riskFactorsList.innerHTML = result.risk_factors.map(factor => `
+                    <div class="flex items-start">
+                        <i class="fas fa-exclamation-circle text-orange-600 mr-3 mt-1 text-xl"></i>
+                        <span class="text-gray-800 font-semibold">${factor}</span>
+                    </div>
+                `).join('');
+            } else {
+                riskFactorsSection.classList.add('hidden');
+            }
+            
+            recommendation.classList.remove('hidden');
+            if (hasDisease) {
+                recommendation.className = 'p-8 rounded-2xl glass-card border-2 border-red-300 bg-red-50';
+                recommendation.innerHTML = `
+                    <div class="flex items-center gap-4 mb-5">
+                        <i class="fas fa-exclamation-triangle text-5xl text-red-600"></i>
+                        <h4 class="text-3xl font-bold text-gray-800">Rekomendasi Tindak Lanjut</h4>
+                    </div>
+                    <div class="space-y-3 text-gray-800">
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Segera konsultasikan dengan dokter spesialis jantung</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Lakukan pemeriksaan lebih lanjut (ECG, Echocardiography)</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Terapkan pola hidup sehat dan diet jantung sehat</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Monitor tekanan darah dan kolesterol secara rutin</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Hindari stres berlebihan dan lakukan olahraga teratur</span></p>
+                    </div>
+                `;
+            } else {
+                recommendation.className = 'p-8 rounded-2xl glass-card border-2 border-green-300 bg-green-50';
+                recommendation.innerHTML = `
+                    <div class="flex items-center gap-4 mb-5">
+                        <i class="fas fa-heart text-5xl text-green-600"></i>
+                        <h4 class="text-3xl font-bold text-gray-800">Tips Menjaga Kesehatan Jantung</h4>
+                    </div>
+                    <div class="space-y-3 text-gray-800">
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Pertahankan pola hidup sehat dan diet seimbang</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Lakukan olahraga rutin minimal 30 menit per hari</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Hindari merokok dan konsumsi alkohol berlebihan</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Kelola stres dengan baik dan tidur cukup</span></p>
+                        <p class="flex items-start"><i class="fas fa-check-circle text-green-600 mr-3 mt-1 text-xl"></i><span class="font-semibold">Lakukan pemeriksaan kesehatan rutin tahunan</span></p>
+                    </div>
+                `;
+            }
+            
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Export Report
+        function exportReport() {
+            if (!lastPredictionData) {
+                alert('Tidak ada data prediksi untuk di-export');
+                return;
+            }
+            
+            fetch('/api/export-report', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(lastPredictionData)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const blob = new Blob([JSON.stringify(data.report, null, 2)], {type: 'application/json'});
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `heart-prediction-report-${Date.now()}.json`;
+                    a.click();
+                    alert('Report berhasil di-export!');
+                }
+            })
+            .catch(err => alert('Error: ' + err.message));
+        }
+
+        // Batch Prediction
+        document.getElementById('batchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.id = Date.now();
+            batchPatients.push(data);
+            updateBatchList();
+            e.target.reset();
+        });
+
+        function updateBatchList() {
+            const list = document.getElementById('batchList');
+            const count = document.getElementById('batchCount');
+            const btn = document.getElementById('processBatchBtn');
+            
+            count.textContent = `${batchPatients.length} patients`;
+            btn.disabled = batchPatients.length === 0;
+            
+            if (batchPatients.length === 0) {
+                list.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada data. Tambahkan pasien di form sebelah.</p>';
+                return;
+            }
+            
+            list.innerHTML = batchPatients.map((p, i) => `
+                <div class="bg-white p-4 rounded-xl border-2 border-purple-200 flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-gray-800">${p.name}</p>
+                        <p class="text-sm text-gray-600">Age: ${p.age}, Sex: ${p.sex == 1 ? 'M' : 'F'}, BP: ${p.trestbps}</p>
+                    </div>
+                    <button onclick="removeBatchPatient(${i})" class="text-red-600 hover:text-red-800">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeBatchPatient(index) {
+            batchPatients.splice(index, 1);
+            updateBatchList();
+        }
+
+        async function processBatch() {
+            const btn = document.getElementById('processBatchBtn');
+            const results = document.getElementById('batchResults');
+            const table = document.getElementById('batchResultsTable');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+            
+            try {
+                const response = await fetch('/api/batch-predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({patients: batchPatients})
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    results.classList.remove('hidden');
+                    table.innerHTML = data.results.map((r, i) => {
+                        const patient = batchPatients.find(p => p.id == r.patient_id);
+                        return `
+                            <tr class="border-b border-gray-200 hover:bg-purple-50">
+                                <td class="px-4 py-3 font-semibold">${i + 1}</td>
+                                <td class="px-4 py-3">${patient.name}</td>
+                                <td class="px-4 py-3">${patient.age}</td>
+                                <td class="px-4 py-3">
+                                    <span class="px-3 py-1 rounded-full text-sm font-bold ${r.prediction === 1 ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">
+                                        ${r.prediction === 1 ? 'Positive' : 'Negative'}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 font-semibold">${(r.probability * 100).toFixed(2)}%</td>
+                                <td class="px-4 py-3">
+                                    <span class="px-3 py-1 rounded-full text-sm font-bold ${
+                                        r.risk_level === 'Tinggi' ? 'bg-red-100 text-red-800' :
+                                        r.risk_level === 'Sedang' ? 'bg-orange-100 text-orange-800' :
+                                        'bg-green-100 text-green-800'
+                                    }">
+                                        ${r.risk_level}
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                    
+                    alert(`Batch processing selesai! ${data.total_processed} pasien diproses.`);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-cogs mr-2"></i>Process Batch';
+            }
+        }
+
+        // Compare Profiles
+        async function compareProfiles() {
+            const formA = document.getElementById('profileA');
+            const formB = document.getElementById('profileB');
+            const results = document.getElementById('compareResults');
+            
+            const profileA = Object.fromEntries(new FormData(formA));
+            const profileB = Object.fromEntries(new FormData(formB));
+            
+            try {
+                const response = await fetch('/api/compare-profiles', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({profiles: [profileA, profileB]})
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    results.classList.remove('hidden');
+                    const comp = data.comparison;
+                    
+                    // Draw comparison chart
+                    const ctx = document.getElementById('compareChart');
+                    if (compareChart) compareChart.destroy();
+                    compareChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: comp.map(c => c.name),
+                            datasets: [{
+                                label: 'Risk Probability (%)',
+                                data: comp.map(c => c.probability * 100),
+                                backgroundColor: comp.map(c => 
+                                    c.probability > 0.7 ? 'rgba(239, 68, 68, 0.8)' :
+                                    c.probability > 0.4 ? 'rgba(251, 146, 60, 0.8)' :
+                                    'rgba(16, 185, 129, 0.8)'
+                                )
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Show individual results
+                    document.getElementById('compareResultA').innerHTML = createCompareCard(comp[0]);
+                    document.getElementById('compareResultB').innerHTML = createCompareCard(comp[1]);
+                    
+                    results.scrollIntoView({ behavior: 'smooth' });
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function createCompareCard(profile) {
+            const prob = (profile.probability * 100).toFixed(2);
+            const color = profile.probability > 0.7 ? 'red' : profile.probability > 0.4 ? 'orange' : 'green';
+            return `
+                <div class="text-center">
+                    <div class="feature-icon gradient-${color} text-white mx-auto mb-4">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-gray-800 mb-2">${profile.name}</h4>
+                    <p class="text-gray-600 font-semibold mb-4">Usia: ${profile.age} tahun</p>
+                    <div class="bg-${color}-50 border-2 border-${color}-300 rounded-2xl p-6">
+                        <p class="text-sm text-gray-700 font-bold mb-2">Risk Probability</p>
+                        <p class="text-5xl font-black text-gray-800 mb-3">${prob}%</p>
+                        <span class="px-4 py-2 rounded-full text-sm font-bold bg-${color}-100 text-${color}-800">
+                            ${profile.risk_level}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Feature Importance
+        async function loadFeatureImportance() {
+            try {
+                const response = await fetch('/api/feature-importance');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const importance = data.importance;
+                    const sorted = Object.entries(importance).sort((a, b) => b[1] - a[1]);
+                    
+                    // Draw chart
+                    const ctx = document.getElementById('featureChart');
+                    if (featureChart) featureChart.destroy();
+                    featureChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: sorted.map(([name]) => name),
+                            datasets: [{
+                                label: 'Importance Score',
+                                data: sorted.map(([, score]) => score * 100),
+                                backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                                borderColor: 'rgb(102, 126, 234)',
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            indexAxis: 'y',
+                            scales: {
+                                x: {
+                                    beginAtZero: true,
+                                    max: 20
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Show list
+                    const list = document.getElementById('featureList');
+                    list.innerHTML = sorted.map(([name, score], i) => `
+                        <div class="glass-card p-6 rounded-2xl">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="font-bold text-gray-800 text-lg">#${i + 1} ${name}</span>
+                                <span class="text-2xl font-black text-purple-600">${(score * 100).toFixed(1)}%</span>
+                            </div>
+                            <div class="bg-gray-200 rounded-full h-3 overflow-hidden">
+                                <div class="gradient-purple h-full" style="width: ${score * 100}%"></div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading feature importance:', error);
+            }
+        }
+
+        // Load metrics on page load
+        window.addEventListener('load', async function() {
+            animateCounter(document.getElementById('statPatients'), 0, 303, 2000);
+            
+            try {
+                const response = await fetch('/api/metrics');
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    document.getElementById('headerAccuracy').textContent = (data.metrics.accuracy * 100).toFixed(2);
+                    document.getElementById('metricsResult').classList.remove('hidden');
+                    document.getElementById('metric-accuracy').textContent = (data.metrics.accuracy * 100).toFixed(2) + '%';
+                    document.getElementById('metric-precision').textContent = (data.metrics.precision * 100).toFixed(2) + '%';
+                    document.getElementById('metric-recall').textContent = (data.metrics.recall * 100).toFixed(2) + '%';
+                    document.getElementById('metric-f1').textContent = (data.metrics.f1_score * 100).toFixed(2) + '%';
+                    document.getElementById('metric-auc').textContent = (data.metrics.auc * 100).toFixed(2) + '%';
+                }
+            } catch (error) {
+                console.log('Model belum dilatih');
+            }
+        });
+    </script>
+</body>
+</html>
